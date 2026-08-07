@@ -1,2 +1,2 @@
 def test_simulacao():
-    assert 1 == 1
+    assert True
