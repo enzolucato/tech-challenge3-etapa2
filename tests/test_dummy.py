@@ -1,2 +1,2 @@
-def test_simulacao():
-    assert True
+def test_dummy():
+    assert 1 + 1 == 2
