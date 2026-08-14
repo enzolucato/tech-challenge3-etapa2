@@ -1,11 +1,13 @@
+import os
+import subprocess
+from datetime import datetime, timedelta, timezone
+
 from airflow import DAG
 from airflow.operators.python import PythonOperator
-from datetime import datetime, timedelta
-import subprocess
-import os
 
 # Caminho da raiz do projeto
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 
 # -----------------------------
 # 1. Verificação dos dados
@@ -16,7 +18,7 @@ def preparar_dados():
     arquivos = [
         "medical_tc_train.csv",
         "medical_tc_test.csv",
-        "medical_tc_labels.csv"
+        "medical_tc_labels.csv",
     ]
 
     for arquivo in arquivos:
@@ -29,6 +31,7 @@ def preparar_dados():
 
     print("Todos os arquivos de dados foram encontrados.")
 
+
 # -----------------------------
 # 2. Treinamento do modelo
 # -----------------------------
@@ -40,10 +43,11 @@ def treinar_modelo():
     subprocess.run(
         ["python", script],
         cwd=BASE_DIR,
-        check=True
+        check=True,
     )
 
     print("Treinamento finalizado.")
+
 
 # -----------------------------
 # 3. Validação do modelo salvo
@@ -61,18 +65,20 @@ def salvar_modelo():
             "O arquivo medical_classifier.pkl não foi gerado."
         )
 
+
 # -----------------------------
 # Configurações da DAG
 # -----------------------------
 default_args = {
     "owner": "engenharia_dados",
     "depends_on_past": False,
-    "start_date": datetime(2024, 1, 1),
+    "start_date": datetime(2024, 1, 1, tzinfo=timezone.utc),
     "email_on_failure": False,
     "email_on_retry": False,
     "retries": 1,
     "retry_delay": timedelta(minutes=5),
 }
+
 
 with DAG(
     dag_id="pipeline_treinamento_nlp",
